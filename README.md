@@ -1,62 +1,91 @@
 # Pixel Walker
 
-**English** | [한국어](README.ko.md)
+English | [Korean](README.ko.md)
 
-A JetBrains IDE plugin that lets you draw your own 16×16 pixel character and watch it walk along the top edge of your
-IDE terminal (IntelliJ IDEA, WebStorm, and any IntelliJ-based IDE 2024.2 or newer).
+Draw a pixel character, and it takes a walk along the top of your terminal.
 
-<img width="494" alt="The Pixel Walker panel with the drawing board, the colors and the list of characters" src="docs/images/panel.png" />
+![A pixel character walking along the top edge of the terminal](docs/images/walking.png)
 
-The user interface is in Korean.
+Pixel Walker is a plugin for IntelliJ-based IDEs. You draw a 16x16 character in a side panel, and it walks back and forth on the top edge of the Terminal while you work.
 
-## Installation
+- Works in IntelliJ-based IDEs 2024.2 and later.
+- Every cell you paint shows up on the walking character right away and is saved automatically.
+- Never takes your mouse clicks or keyboard input.
+- The panel itself is in Korean only for now.
 
-### Install from a build artifact
+## Install
 
-```bash
-./gradlew buildPlugin
-```
+The plugin isn't on JetBrains Marketplace yet, so you build it yourself. You need JDK 21.
 
-Then in your IDE open **Settings → Plugins → ⚙ → Install Plugin from Disk…** and select
-`build/distributions/pixel-walker-<version>.zip`.
+1. Build the plugin.
 
-### Try it in a sandbox IDE
+   ```bash
+   ./gradlew buildPlugin
+   ```
 
-```bash
-./gradlew runIde
-```
+2. In your IDE, open `Settings > Plugins`, click the gear icon and choose `Install Plugin from Disk...`.
+3. Select the zip file in `build/distributions`.
 
-Requirements: JDK 21. The Gradle wrapper downloads everything else.
+## Draw
 
-## Usage
+Click the character icon in the upper part of the left sidebar to open the panel.
 
-Click the character icon in the upper part of the left sidebar to open the panel **내 캐릭터** (My character), and open
-the Terminal to see the selected character walk on it.
+<img width="304" alt="The drawing board with its tools" src="docs/images/drawing.png" />
 
-| In the panel | What happens |
-|--------------|---|
-| Paint on the board | The walking character changes with every cell. Everything is saved automatically. |
-| Tools below the board | Pen, eraser, eyedropper, undo, redo, clear. One drag is one undo. |
-| **색상** (Colors) | 16 colors, the last three colors you used, and `+` for any other color. |
-| **캐릭터** (Characters) | Click one to select it, `+` to draw a new one, `×` to delete it. A deletion can be undone for 5 seconds. |
-| **터미널 위에서 걷기** (Walk on the terminal) | Turns walking on or off. |
-| **⋮ → 기본 캐릭터 다시 불러오기** (Reload default characters) | Adds the sprout, the cat and the mug again without touching your own characters. |
+The tools below the board, from left to right:
 
-The character keeps walking while the panel is closed and hides together with the terminal. It never takes mouse
-clicks or keyboard input.
+| Tool | What it does |
+|---|---|
+| Pen | Paints with the selected color |
+| Eraser | Makes cells transparent again |
+| Eyedropper | Picks a color from the board, then switches back to the pen |
+| Undo, Redo | One drag counts as one step |
+| Clear | Empties the board (you can undo it) |
 
-## Where the characters are saved
+There are 16 basic colors. Next to your three most recent colors, `+` lets you choose any other color.
 
-In `pixelWalker.xml` in the `options` folder of the IDE's settings, shared by all projects. Each IDE has its own file.
+## Characters
 
-## Build
+A sprout, a cat and a mug come with the plugin. The list of characters is at the bottom of the panel.
 
-```bash
-./gradlew build          # compile and run all tests
-./gradlew buildPlugin    # build/distributions/*.zip
-./gradlew verifyPlugin   # IntelliJ Plugin Verifier against IDEA 2024.2.6, IDEA 2026.3, WebStorm 2026.3
-```
+| Action | Result |
+|---|---|
+| Click a character | Selects it for drawing and walking |
+| Click `+` | Starts a new character |
+| Hover and click `×` | Deletes the character (you can undo it for 5 seconds) |
+| Open the `⋮` menu of the panel | Brings the sprout, the cat and the mug back without touching your own characters |
+
+## Walk
+
+Open the Terminal and the selected character starts walking. It turns around at both ends, keeps going while the panel is closed, and hides together with the Terminal. The switch at the bottom of the panel turns walking on or off.
+
+## Where your characters are saved
+
+They are in `options/pixelWalker.xml` in the settings folder of your IDE. All projects share them, and each IDE has its own file.
+
+## Privacy
+
+The plugin collects no data and makes no network connections.
+
+## Development
+
+| Command | What it does |
+|---|---|
+| `./gradlew runIde` | Starts an IDE with the plugin installed |
+| `./gradlew build` | Builds and runs the tests |
+| `./gradlew verifyPlugin` | Checks compatibility with IntelliJ IDEA 2024.2.6, IntelliJ IDEA 2026.3 and WebStorm 2026.3 |
+
+The first `verifyPlugin` run downloads the IDEs, which takes a while.
+
+The code is in `src/main/kotlin/io/github/ahin042/pixelwalker`.
+
+| Folder | Contents |
+|---|---|
+| `model` | Characters, the default ones, and saving |
+| `draw` | The drawing board, tools and colors |
+| `panel` | The side panel and the list of characters |
+| `walk` | Walking on top of the Terminal |
 
 ## License
 
-MIT License, see [`LICENSE`](LICENSE).
+[MIT](LICENSE)
