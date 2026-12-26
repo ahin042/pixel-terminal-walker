@@ -19,5 +19,6 @@
                 secondary="false"
                 icon="/icons/pixelWalker.svg"
                 factoryClass="io.github.ahin042.pixelwalker.panel.CharacterToolWindowFactory"/>
+    <postStartupActivity implementation="io.github.ahin042.pixelwalker.walk.WalkerStartup"/>
   </extensions>
 </idea-plugin>
