@@ -48,7 +48,7 @@ internal class DrawingArea(
         place(toolbar, 0, toolsTop, tools.width, tools.height)
         val toolsBottom = toolsTop + tools.height
 
-        val wide = width >= JBUI.scale(WIDE)
+        val wide = isWide(width)
         if (wide) palette.arrangeBesideBoard() else palette.arrangeBelowBoard(side)
         val colors = palette.preferredSize
         val colorsTop = if (wide) 0 else toolsBottom + JBUI.scale(12)
@@ -56,8 +56,11 @@ internal class DrawingArea(
         return maxOf(toolsBottom, colorsTop + colors.height)
     }
 
-    private companion object {
+    companion object {
         /** Board 288, gap 20, palette 140. */
-        const val WIDE = 448
+        private const val WIDE = 448
+
+        /** Whether the colors fit beside the board. */
+        fun isWide(width: Int): Boolean = width >= JBUI.scale(WIDE)
     }
 }
