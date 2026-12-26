@@ -5,7 +5,6 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
 import io.github.ahin042.pixelwalker.PixelWalkerBundle
 import io.github.ahin042.pixelwalker.PixelWalkerIcons
-import java.awt.BasicStroke
 import java.awt.Color
 import java.awt.Component
 import java.awt.Dimension
@@ -158,14 +157,5 @@ internal class CustomColorButton : FlatButton(PixelWalkerIcons.ADD_COLOR) {
         describe(PixelWalkerBundle.message("palette.custom"))
     }
 
-    override fun paintShape(g: Graphics2D) {
-        if (model.isRollover) {
-            g.color = JBUI.CurrentTheme.ActionButton.hoverBackground()
-            g.fill(shape())
-        }
-        val dash = JBUI.scale(3).toFloat()
-        g.color = BORDER
-        g.stroke = BasicStroke(1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1f, floatArrayOf(dash, dash), 0f)
-        g.draw(shape(0.5))
-    }
+    override fun paintShape(g: Graphics2D) = paintDashedFrame(g, BORDER)
 }

@@ -1,5 +1,6 @@
 package io.github.ahin042.pixelwalker.panel
 
+import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindow
@@ -16,5 +17,6 @@ class CharacterToolWindowFactory : ToolWindowFactory, DumbAware {
         content.isCloseable = false
         content.setDisposer(panel)
         toolWindow.contentManager.addContent(content)
+        toolWindow.setAdditionalGearActions(DefaultActionGroup(ReloadDefaultsAction()))
     }
 }

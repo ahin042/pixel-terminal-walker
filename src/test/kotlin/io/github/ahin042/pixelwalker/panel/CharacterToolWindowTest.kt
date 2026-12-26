@@ -60,6 +60,17 @@ class CharacterToolWindowTest : BasePlatformTestCase() {
         assertNotNull(UIUtil.findComponentOfType(panel, JScrollPane::class.java))
     }
 
+    fun `test the menu action adds the default characters again`() {
+        showCharacter(drawn)
+        val action = ReloadDefaultsAction()
+        assertEquals("기본 캐릭터 다시 불러오기", action.templateText)
+
+        myFixture.testAction(action)
+        val roster = CharacterStore.getInstance().roster
+        assertEquals(listOf("a", "새싹", "고양이", "머그컵"), roster.characters.map { it.name })
+        assertEquals("a", roster.selected?.id)
+    }
+
     private fun createPanel() = CharacterPanel(project).also { Disposer.register(testRootDisposable, it) }
 
     private fun switchOf(panel: CharacterPanel) = UIUtil.findComponentOfType(panel, WalkSwitch::class.java)!!

@@ -5,6 +5,7 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.editor.colors.EditorColorsListener
 import com.intellij.openapi.editor.colors.EditorColorsManager
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.Disposer
 import com.intellij.ui.ColorChooserService
 import com.intellij.ui.ColorPickerListener
 import com.intellij.ui.JBColor
@@ -46,6 +47,7 @@ internal class CharacterPanel(private val project: Project) : JPanel(BorderLayou
     private val canvas = PixelCanvas(session)
     private val toolbar = DrawingToolbar(session)
     private val palette = ColorPalette(session, recentColors, ::chooseColor)
+    private val characters = CharacterList(CharacterStore.getInstance())
     private val walkSwitch = WalkSwitch(PixelWalkerBundle.message("walk.switch"))
     private val status = JBLabel().apply {
         font = JBUI.Fonts.label(12f)
@@ -53,6 +55,7 @@ internal class CharacterPanel(private val project: Project) : JPanel(BorderLayou
     }
 
     init {
+        Disposer.register(this, characters)
         walkSwitch.addActionListener {
             // An empty board only shows the switch as off. The setting itself stays as the user left it.
             if (!session.grid.isBlank) WalkSettings.getInstance().enabled = walkSwitch.isSelected
@@ -70,6 +73,7 @@ internal class CharacterPanel(private val project: Project) : JPanel(BorderLayou
         val rows = JPanel(VerticalLayout(JBUI.scale(16))).apply {
             isOpaque = false
             add(DrawingArea(canvas, toolbar, palette))
+            add(characters)
             add(JPanel(BorderLayout()).apply {
                 isOpaque = false
                 add(walkSwitch, BorderLayout.WEST)
@@ -92,6 +96,7 @@ internal class CharacterPanel(private val project: Project) : JPanel(BorderLayou
         status.text = PixelWalkerBundle.message(if (blank) "status.blank" else "status.saved")
         toolbar.refresh()
         palette.refresh()
+        characters.refresh()
         canvas.repaint()
     }
 
