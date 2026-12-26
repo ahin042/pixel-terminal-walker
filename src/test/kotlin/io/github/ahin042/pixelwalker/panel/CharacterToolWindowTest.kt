@@ -1,9 +1,11 @@
 package io.github.ahin042.pixelwalker.panel
 
+import com.intellij.openapi.util.Disposer
 import com.intellij.openapi.wm.ToolWindowEP
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.toolWindow.ToolWindowHeadlessManagerImpl
 import com.intellij.util.ui.UIUtil
+import io.github.ahin042.pixelwalker.walk.WalkSettings
 import java.util.Locale
 import java.util.ResourceBundle
 import javax.swing.JScrollPane
@@ -36,6 +38,27 @@ class CharacterToolWindowTest : BasePlatformTestCase() {
 
         val panel = toolWindow.contentManager.contents.single().component
         assertInstanceOf(panel, CharacterPanel::class.java)
+        Disposer.register(testRootDisposable, panel as CharacterPanel)
         assertNotNull(UIUtil.findComponentOfType(panel, JScrollPane::class.java))
+    }
+
+    fun `test switch follows the setting in both directions`() {
+        val settings = WalkSettings.getInstance()
+        settings.enabled = true
+        val panel = CharacterPanel()
+        Disposer.register(testRootDisposable, panel)
+        val walkSwitch = UIUtil.findComponentOfType(panel, WalkSwitch::class.java)!!
+        try {
+            assertTrue(walkSwitch.isSelected)
+
+            walkSwitch.doClick()
+            assertFalse(settings.enabled)
+
+            settings.enabled = true
+            assertTrue(walkSwitch.isSelected)
+        }
+        finally {
+            settings.enabled = true
+        }
     }
 }
