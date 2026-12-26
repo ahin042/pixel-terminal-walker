@@ -52,3 +52,7 @@ IDE 설정 폴더의 `options/pixelWalker.xml`에 저장되며 모든 프로젝�
 ./gradlew buildPlugin    # build/distributions/*.zip
 ./gradlew verifyPlugin   # IDEA 2024.2.6, IDEA 2026.3, WebStorm 2026.3 호환성 검사
 ```
+
+## 라이선스
+
+MIT 라이선스입니다. 자세한 내용은 [`LICENSE`](LICENSE)를 보세요.

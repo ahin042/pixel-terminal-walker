@@ -56,3 +56,7 @@ In `pixelWalker.xml` in the `options` folder of the IDE's settings, shared by al
 ./gradlew buildPlugin    # build/distributions/*.zip
 ./gradlew verifyPlugin   # IntelliJ Plugin Verifier against IDEA 2024.2.6, IDEA 2026.3, WebStorm 2026.3
 ```
+
+## License
+
+MIT License, see [`LICENSE`](LICENSE).
