@@ -1,11 +1,14 @@
 package io.github.ahin042.pixelwalker.draw
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.ui.JBColor
 import com.intellij.util.ui.UIUtil
 import io.github.ahin042.pixelwalker.model.CharacterStore
 import java.awt.Color
 import java.awt.Dimension
 import java.awt.Rectangle
+import java.awt.image.BufferedImage
+import kotlin.math.abs
 
 class ColorPaletteTest : BasePlatformTestCase() {
     private val mint = 0xFF7ED6C1.toInt()
@@ -76,6 +79,32 @@ class ColorPaletteTest : BasePlatformTestCase() {
         assertTrue(swatches.none { it.isRequestFocusEnabled })
         assertTrue(swatches.all { it.isFocusable })
     }
+
+    fun `test the selected frame can be told apart from every color in both themes`() {
+        val wasDark = !JBColor.isBright()
+        try {
+            for (dark in listOf(false, true)) {
+                JBColor.setDark(dark)
+                for (color in BasicColor.entries) {
+                    val swatch = Swatch().apply { show(color.color, ""); setSize(29, 29); isSelected = true }
+                    val image = BufferedImage(29, 29, BufferedImage.TYPE_INT_RGB)
+                    val g = image.createGraphics()
+                    swatch.paint(g)
+                    g.dispose()
+
+                    val frame = image.getRGB(0, 14)
+                    assertEquals("$color", color.color, image.getRGB(14, 14))
+                    val inside = (1..14).map { Color(image.getRGB(it, 14)) }
+                    assertTrue("$color, dark=$dark", inside.any { distance(it, Color(frame)) > 60 })
+                }
+            }
+        }
+        finally {
+            JBColor.setDark(wasDark)
+        }
+    }
+
+    private fun distance(a: Color, b: Color) = abs(a.red - b.red) + abs(a.green - b.green) + abs(a.blue - b.blue)
 
     fun `test sizes follow the design`() {
         palette.arrangeBesideBoard()

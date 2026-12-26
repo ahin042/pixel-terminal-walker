@@ -11,6 +11,7 @@ import java.awt.Dimension
 import java.awt.Graphics2D
 import javax.swing.JComponent
 import javax.swing.JPanel
+import kotlin.math.abs
 
 /**
  * The 16 fixed colors, the recent ones and the button for any other color.
@@ -143,12 +144,27 @@ internal class Swatch : FlatButton() {
         val frame = JBUI.scale(if (isSelected) 2 else 1).toDouble()
         g.color = if (isSelected) SELECTED else BORDER
         g.fill(shape())
+        val needsGap = isSelected && looksLike(SELECTED)
+        if (needsGap) {
+            g.color = GAP
+            g.fill(shape(frame))
+        }
         g.color = Color(color)
-        g.fill(shape(frame))
+        g.fill(shape(if (needsGap) 2 * frame else frame))
+    }
+
+    /** The frame would disappear on such a color, as white on white, without a gap between them. */
+    private fun looksLike(frame: Color): Boolean {
+        val own = Color(color)
+        return abs(own.red - frame.red) + abs(own.green - frame.green) + abs(own.blue - frame.blue) < SIMILAR
     }
 
     private companion object {
+        const val SIMILAR = 60
         val SELECTED = JBColor(0x3574F0, 0xFFFFFF)
+
+        /** Close to the panel's background. */
+        val GAP = JBColor(0xFFFFFF, 0x2B2D30)
     }
 }
 
