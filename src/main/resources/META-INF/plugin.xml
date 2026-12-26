@@ -1,0 +1,23 @@
+<idea-plugin>
+  <id>io.github.ahin042.pixelwalker</id>
+  <name>Pixel Walker</name>
+  <vendor url="https://github.com/ahin042">ahin042</vendor>
+
+  <description><![CDATA[
+    <p>Draw your own 16x16 pixel character and let it walk along the top edge of your terminal.</p>
+  ]]></description>
+
+  <resource-bundle>messages.PixelWalkerBundle</resource-bundle>
+
+  <depends>com.intellij.modules.platform</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <!-- anchor="left" and secondary="false" put the icon into the upper group of the left sidebar;
+         a tool window in the lower group would open in the terminal's place. -->
+    <toolWindow id="Pixel Walker"
+                anchor="left"
+                secondary="false"
+                icon="/icons/pixelWalker.svg"
+                factoryClass="io.github.ahin042.pixelwalker.panel.CharacterToolWindowFactory"/>
+  </extensions>
+</idea-plugin>
