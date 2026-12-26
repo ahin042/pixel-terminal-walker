@@ -11,7 +11,6 @@ import com.intellij.ui.ColorPickerListener
 import com.intellij.ui.JBColor
 import com.intellij.ui.ScrollPaneFactory
 import com.intellij.ui.components.JBLabel
-import com.intellij.ui.components.panels.VerticalLayout
 import com.intellij.util.ui.JBUI
 import io.github.ahin042.pixelwalker.PixelWalkerBundle
 import io.github.ahin042.pixelwalker.draw.ColorPalette
@@ -49,7 +48,7 @@ internal class CharacterPanel(private val project: Project) : JPanel(BorderLayou
     private val palette = ColorPalette(session, recentColors, ::chooseColor)
     private val characters = CharacterList(CharacterStore.getInstance())
     private val walkSwitch = WalkSwitch(PixelWalkerBundle.message("walk.switch"))
-    private val status = JBLabel().apply {
+    private val status = JBLabel("", SwingConstants.RIGHT).apply {
         font = JBUI.Fonts.label(12f)
         foreground = SECONDARY_TEXT
     }
@@ -70,14 +69,14 @@ internal class CharacterPanel(private val project: Project) : JPanel(BorderLayou
             subscribe(EditorColorsManager.TOPIC, EditorColorsListener { canvas.repaint() })
         }
 
-        val rows = JPanel(VerticalLayout(JBUI.scale(16))).apply {
-            isOpaque = false
+        val rows = PanelRows().apply {
             add(DrawingArea(canvas, toolbar, palette))
             add(characters)
-            add(JPanel(BorderLayout()).apply {
+            add(JPanel(BorderLayout(JBUI.scale(8), 0)).apply {
                 isOpaque = false
                 add(walkSwitch, BorderLayout.WEST)
-                add(status, BorderLayout.EAST)
+                // In the center, so that it gets shortened instead of covering the switch.
+                add(status, BorderLayout.CENTER)
             })
         }
         val scrollPane = ScrollPaneFactory.createScrollPane(ScrollingContent().apply { add(rows, BorderLayout.NORTH) }, true)
