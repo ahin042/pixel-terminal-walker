@@ -7,6 +7,7 @@ import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
 import com.intellij.util.messages.Topic
+import io.github.ahin042.pixelwalker.model.AutoSaver
 
 internal fun interface WalkSettingsListener {
     fun walkingChanged(enabled: Boolean)
@@ -35,6 +36,7 @@ internal class WalkSettings : PersistentStateComponent<WalkSettings.Saved> {
             if (saved == value) return
             saved = value
             ApplicationManager.getApplication().messageBus.syncPublisher(WalkSettingsListener.TOPIC).walkingChanged(value)
+            AutoSaver.getInstance().saveSoon()
         }
 
     override fun getState(): Saved = Saved().also { it.enabled = saved }

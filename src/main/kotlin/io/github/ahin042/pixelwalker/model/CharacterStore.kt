@@ -39,6 +39,7 @@ internal class CharacterStore : PersistentStateComponent<SavedRoster> {
             updated
         }
         ApplicationManager.getApplication().messageBus.syncPublisher(CharacterStoreListener.TOPIC).charactersChanged(changed)
+        AutoSaver.getInstance().saveSoon()
     }
 
     override fun getState(): SavedRoster = CharacterCodec.encode(roster)
