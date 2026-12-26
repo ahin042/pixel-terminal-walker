@@ -11,7 +11,7 @@ import java.awt.Dimension
 import java.awt.Graphics2D
 
 private const val RADIUS = 8
-private val BORDER = JBColor(0xD3D5DB, 0x393B40)
+private val BORDER = JBColor(0xC9CCD6, 0x393B40)
 
 /** One character in the list. */
 internal class CharacterTile(character: PixelCharacter) : FlatButton(radius = RADIUS) {
@@ -55,8 +55,10 @@ internal class CharacterTile(character: PixelCharacter) : FlatButton(radius = RA
     private companion object {
         const val PICTURE = 32
         val SELECTED = JBColor(0x3574F0, 0x3574F0)
-        val BACKGROUND = JBColor(0xF7F8FA, 0x2B2D30)
-        val HOVERED = JBColor(0xEBECF0, 0x393B40)
+
+        /** In light themes gray enough to show white characters. */
+        val BACKGROUND = JBColor(0xDFE1E5, 0x2B2D30)
+        val HOVERED = JBColor(0xD3D5DB, 0x393B40)
     }
 }
 
