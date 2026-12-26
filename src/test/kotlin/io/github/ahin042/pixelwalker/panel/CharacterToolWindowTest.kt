@@ -5,15 +5,33 @@ import com.intellij.openapi.wm.ToolWindowEP
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.toolWindow.ToolWindowHeadlessManagerImpl
 import com.intellij.util.ui.UIUtil
+import io.github.ahin042.pixelwalker.model.CharacterRoster
+import io.github.ahin042.pixelwalker.model.CharacterStore
+import io.github.ahin042.pixelwalker.model.PixelCharacter
+import io.github.ahin042.pixelwalker.model.PixelGrid
 import io.github.ahin042.pixelwalker.walk.WalkSettings
 import java.util.Locale
 import java.util.ResourceBundle
+import javax.swing.JLabel
 import javax.swing.JScrollPane
 
 class CharacterToolWindowTest : BasePlatformTestCase() {
 
     private val extension: ToolWindowEP
         get() = ToolWindowEP.EP_NAME.extensionList.single { it.id == "Pixel Walker" }
+
+    override fun tearDown() {
+        try {
+            WalkSettings.getInstance().enabled = true
+            CharacterStore.getInstance().update { CharacterRoster.EMPTY }
+        }
+        catch (e: Throwable) {
+            addSuppressedException(e)
+        }
+        finally {
+            super.tearDown()
+        }
+    }
 
     fun `test icon is in the upper group of the left sidebar`() {
         assertEquals("left", extension.anchor)
@@ -42,23 +60,52 @@ class CharacterToolWindowTest : BasePlatformTestCase() {
         assertNotNull(UIUtil.findComponentOfType(panel, JScrollPane::class.java))
     }
 
+    private fun createPanel() = CharacterPanel().also { Disposer.register(testRootDisposable, it) }
+
+    private fun switchOf(panel: CharacterPanel) = UIUtil.findComponentOfType(panel, WalkSwitch::class.java)!!
+
+    private fun showCharacter(grid: PixelGrid) =
+        CharacterStore.getInstance().update { CharacterRoster.of(listOf(PixelCharacter("a", "a", grid)), null) }
+
+    private val drawn = PixelGrid.blank().with(0, 0, 0xFFE5484D.toInt())
+
     fun `test switch follows the setting in both directions`() {
         val settings = WalkSettings.getInstance()
+        showCharacter(drawn)
+        val walkSwitch = switchOf(createPanel())
+        assertTrue(walkSwitch.isSelected)
+
+        walkSwitch.doClick()
+        assertFalse(settings.enabled)
+        assertFalse(walkSwitch.isSelected)
+
         settings.enabled = true
-        val panel = CharacterPanel()
-        Disposer.register(testRootDisposable, panel)
-        val walkSwitch = UIUtil.findComponentOfType(panel, WalkSwitch::class.java)!!
-        try {
-            assertTrue(walkSwitch.isSelected)
+        assertTrue(walkSwitch.isSelected)
+    }
 
-            walkSwitch.doClick()
-            assertFalse(settings.enabled)
+    fun `test a blank character shows the switch as off without changing the setting`() {
+        val settings = WalkSettings.getInstance()
+        showCharacter(PixelGrid.blank())
+        val panel = createPanel()
+        val walkSwitch = switchOf(panel)
+        assertFalse(walkSwitch.isSelected)
+        assertNotNull(UIUtil.findComponentsOfType(panel, JLabel::class.java).find { it.text == "첫 칸을 칠해 보세요" })
 
-            settings.enabled = true
-            assertTrue(walkSwitch.isSelected)
-        }
-        finally {
-            settings.enabled = true
-        }
+        walkSwitch.doClick()
+        assertFalse(walkSwitch.isSelected)
+        assertTrue(settings.enabled)
+
+        showCharacter(drawn)
+        assertTrue(walkSwitch.isSelected)
+        assertNotNull(UIUtil.findComponentsOfType(panel, JLabel::class.java).find { it.text == "자동 저장됨" })
+    }
+
+    fun `test a switch that was off stays off after drawing on a blank character`() {
+        WalkSettings.getInstance().enabled = false
+        showCharacter(PixelGrid.blank())
+        val walkSwitch = switchOf(createPanel())
+        showCharacter(drawn)
+
+        assertFalse(walkSwitch.isSelected)
     }
 }

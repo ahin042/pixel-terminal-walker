@@ -2,9 +2,20 @@ package io.github.ahin042.pixelwalker.panel
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.editor.colors.EditorColorsListener
+import com.intellij.openapi.editor.colors.EditorColorsManager
+import com.intellij.ui.JBColor
 import com.intellij.ui.ScrollPaneFactory
+import com.intellij.ui.components.JBLabel
+import com.intellij.ui.components.panels.VerticalLayout
 import com.intellij.util.ui.JBUI
 import io.github.ahin042.pixelwalker.PixelWalkerBundle
+import io.github.ahin042.pixelwalker.draw.DrawingHistory
+import io.github.ahin042.pixelwalker.draw.DrawingSession
+import io.github.ahin042.pixelwalker.draw.DrawingToolbar
+import io.github.ahin042.pixelwalker.draw.PixelCanvas
+import io.github.ahin042.pixelwalker.model.CharacterStore
+import io.github.ahin042.pixelwalker.model.CharacterStoreListener
 import io.github.ahin042.pixelwalker.walk.WalkSettings
 import io.github.ahin042.pixelwalker.walk.WalkSettingsListener
 import java.awt.BorderLayout
@@ -21,27 +32,63 @@ import javax.swing.SwingConstants
  */
 internal class CharacterPanel : JPanel(BorderLayout()), Disposable {
 
+    private val session = DrawingSession(CharacterStore.getInstance(), DrawingHistory.getInstance(), ::refresh)
+    private val canvas = PixelCanvas(session)
+    private val toolbar = DrawingToolbar(session)
     private val walkSwitch = WalkSwitch(PixelWalkerBundle.message("walk.switch"))
+    private val status = JBLabel().apply {
+        font = JBUI.Fonts.label(12f)
+        foreground = SECONDARY_TEXT
+    }
 
     init {
-        walkSwitch.isSelected = WalkSettings.getInstance().enabled
-        walkSwitch.addActionListener { WalkSettings.getInstance().enabled = walkSwitch.isSelected }
-        // The switch is shared by all projects, so it can also change in another window.
-        ApplicationManager.getApplication().messageBus.connect(this)
-            .subscribe(WalkSettingsListener.TOPIC, WalkSettingsListener { walkSwitch.isSelected = it })
+        walkSwitch.addActionListener {
+            // An empty board only shows the switch as off. The setting itself stays as the user left it.
+            if (!session.grid.isBlank) WalkSettings.getInstance().enabled = walkSwitch.isSelected
+            refresh()
+        }
 
-        val content = ScrollingContent()
-        content.add(JPanel(BorderLayout()).apply {
+        // Characters and settings are shared by all projects, so they can also change in another window.
+        ApplicationManager.getApplication().messageBus.connect(this).apply {
+            subscribe(CharacterStoreListener.TOPIC, CharacterStoreListener { refresh() })
+            subscribe(WalkSettingsListener.TOPIC, WalkSettingsListener { refresh() })
+            subscribe(EditorColorsManager.TOPIC, EditorColorsListener { canvas.repaint() })
+        }
+
+        val rows = JPanel(VerticalLayout(JBUI.scale(16))).apply {
             isOpaque = false
-            add(walkSwitch, BorderLayout.WEST)
-        }, BorderLayout.NORTH)
-
-        val scrollPane = ScrollPaneFactory.createScrollPane(content, true)
+            add(drawingArea())
+            add(JPanel(BorderLayout()).apply {
+                isOpaque = false
+                add(walkSwitch, BorderLayout.WEST)
+                add(status, BorderLayout.EAST)
+            })
+        }
+        val scrollPane = ScrollPaneFactory.createScrollPane(ScrollingContent().apply { add(rows, BorderLayout.NORTH) }, true)
         scrollPane.horizontalScrollBarPolicy = ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER
         add(scrollPane, BorderLayout.CENTER)
+        refresh()
+    }
+
+    private fun drawingArea() = JPanel(VerticalLayout(JBUI.scale(10), SwingConstants.LEFT)).apply {
+        isOpaque = false
+        add(canvas)
+        add(toolbar)
+    }
+
+    private fun refresh() {
+        val blank = session.grid.isBlank
+        walkSwitch.isSelected = WalkSettings.getInstance().enabled && !blank
+        status.text = PixelWalkerBundle.message(if (blank) "status.blank" else "status.saved")
+        toolbar.refresh()
+        canvas.repaint()
     }
 
     override fun dispose() = Unit
+
+    private companion object {
+        val SECONDARY_TEXT = JBColor(0x6C707E, 0x9DA0A8)
+    }
 }
 
 /** As wide as the visible area (so it never scrolls sideways) and as tall as its content needs. */
