@@ -74,6 +74,15 @@ class CharacterStoreTest : BasePlatformTestCase() {
         assertTrue(setup.given)
     }
 
+    fun `test a new character that was never painted is not saved`() {
+        val first = restart(null)
+        val before = first.roster.select(first.roster.characters[1].id)
+        first.update { before }
+        first.update { it.withNewDraft() }
+
+        assertEquals(before, restart(first).roster)
+    }
+
     fun `test listeners hear about real changes only`() {
         val heard = ArrayList<CharacterRoster>()
         ApplicationManager.getApplication().messageBus.connect(testRootDisposable)

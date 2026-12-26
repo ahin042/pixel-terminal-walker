@@ -42,7 +42,7 @@ internal class CharacterStore : PersistentStateComponent<SavedRoster> {
         AutoSaver.getInstance().saveSoon()
     }
 
-    override fun getState(): SavedRoster = CharacterCodec.encode(roster)
+    override fun getState(): SavedRoster = CharacterCodec.encode(roster.withoutDraft())
 
     override fun loadState(state: SavedRoster) {
         roster = CharacterCodec.decode(state)
