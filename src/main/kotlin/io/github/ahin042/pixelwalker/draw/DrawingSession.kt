@@ -16,6 +16,7 @@ internal enum class DrawingTool { PEN, ERASER, EYEDROPPER }
 internal class DrawingSession(
     private val store: CharacterStore,
     private val history: DrawingHistory,
+    private val recentColors: RecentColors,
     private val toolChanged: () -> Unit = {},
 ) {
     /** One press-drag-release. [characterId] is null until something is painted on the empty board. */
@@ -33,7 +34,7 @@ internal class DrawingSession(
         }
 
     var color: Int = DEFAULT_COLOR
-        set(value) {
+        private set(value) {
             if (field == value) return
             field = value
             toolChanged()
@@ -48,6 +49,18 @@ internal class DrawingSession(
 
     val canRedo: Boolean
         get() = history.canRedo(store.roster.selected?.id)
+
+    /** Continues with the pen, because the other tools have no use for a color. */
+    fun useColor(color: Int) {
+        this.color = color or OPAQUE
+        tool = DrawingTool.PEN
+    }
+
+    /** For a color that is not in the palette yet: also remembers it, so that it can be seen there. */
+    fun useCustomColor(color: Int) {
+        recentColors.add(color)
+        useColor(color)
+    }
 
     fun press(cell: Cell) {
         if (cell !in grid) return
@@ -86,8 +99,7 @@ internal class DrawingSession(
     private fun pick(cell: Cell) {
         val picked = grid[cell.x, cell.y]
         if (picked == PixelGrid.TRANSPARENT) return
-        color = picked
-        tool = DrawingTool.PEN
+        if (BasicColor.find(picked) == null) useCustomColor(picked) else useColor(picked)
     }
 
     private fun paint(stroke: Stroke, cells: List<Cell>) {
@@ -102,6 +114,7 @@ internal class DrawingSession(
             // Recorded once per stroke: one undo takes back everything from press to release.
             history.record(characterId, before)
             stroke.recorded = true
+            if (stroke.color != PixelGrid.TRANSPARENT) recentColors.add(stroke.color)
         }
         store.update { roster ->
             if (id != null) roster.withGrid(id, after)
@@ -118,7 +131,9 @@ internal class DrawingSession(
 
     companion object {
         /** Yellow, the color that is selected in the design. */
-        val DEFAULT_COLOR = 0xFFF7CE46.toInt()
+        val DEFAULT_COLOR = BasicColor.YELLOW.color
+
+        private const val OPAQUE = 0xFF shl 24
 
         private val BLANK = PixelGrid.blank()
     }

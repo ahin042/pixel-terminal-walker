@@ -12,7 +12,8 @@ class DrawingSessionTest : BasePlatformTestCase() {
     private val yellow = DrawingSession.DEFAULT_COLOR
     private val store = CharacterStore()
     private val history = DrawingHistory()
-    private val session = DrawingSession(store, history)
+    private val recentColors = RecentColors()
+    private val session = DrawingSession(store, history, recentColors)
 
     override fun setUp() {
         super.setUp()
@@ -103,9 +104,9 @@ class DrawingSessionTest : BasePlatformTestCase() {
     }
 
     fun `test the eyedropper takes the color and returns to the pen`() {
-        session.color = red
+        session.useColor(red)
         stroke(Cell(4, 4))
-        session.color = yellow
+        session.useColor(yellow)
         session.tool = DrawingTool.EYEDROPPER
         val before = session.grid
 
@@ -117,6 +118,32 @@ class DrawingSessionTest : BasePlatformTestCase() {
         assertEquals(red, session.color)
         assertEquals(DrawingTool.PEN, session.tool)
         assertEquals(before, session.grid)
+    }
+
+    fun `test the eyedropper shows an unknown color among the recent ones`() {
+        val mint = 0xFF7ED6C1.toInt()
+        store.update { it.withGrid("a", PixelGrid.blank().with(4, 4, mint).with(5, 5, red)) }
+
+        session.tool = DrawingTool.EYEDROPPER
+        stroke(Cell(5, 5))
+        assertFalse("red is in the palette anyway", red in recentColors.colors)
+
+        session.tool = DrawingTool.EYEDROPPER
+        stroke(Cell(4, 4))
+        assertEquals(mint, recentColors.colors.first())
+    }
+
+    fun `test a color becomes recent when something is painted with it`() {
+        session.useColor(red)
+        assertFalse(red in recentColors.colors)
+
+        stroke(Cell(0, 0))
+        assertEquals(red, recentColors.colors.first())
+        val before = recentColors.colors
+
+        session.tool = DrawingTool.ERASER
+        stroke(Cell(0, 0))
+        assertEquals(before, recentColors.colors)
     }
 
     fun `test clearing can be undone and an empty board has nothing to clear`() {

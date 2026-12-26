@@ -52,6 +52,12 @@ internal class PixelCanvas(private val session: DrawingSession) : JComponent() {
         return accessibleContext
     }
 
+    /** The side of the largest board with whole cells that fits into [available], up to the full size. */
+    fun sideFor(available: Int): Int {
+        val cells = maxOf(session.grid.width, session.grid.height)
+        return maxOf(1, minOf(available, preferredSize.width) / cells) * cells
+    }
+
     private fun cellSize(grid: PixelGrid): Int = maxOf(1, minOf(width / grid.width, height / grid.height))
 
     private fun cellAt(e: MouseEvent): Cell {

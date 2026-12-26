@@ -60,7 +60,7 @@ class CharacterToolWindowTest : BasePlatformTestCase() {
         assertNotNull(UIUtil.findComponentOfType(panel, JScrollPane::class.java))
     }
 
-    private fun createPanel() = CharacterPanel().also { Disposer.register(testRootDisposable, it) }
+    private fun createPanel() = CharacterPanel(project).also { Disposer.register(testRootDisposable, it) }
 
     private fun switchOf(panel: CharacterPanel) = UIUtil.findComponentOfType(panel, WalkSwitch::class.java)!!
 

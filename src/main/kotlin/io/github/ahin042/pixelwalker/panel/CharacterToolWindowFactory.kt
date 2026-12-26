@@ -10,7 +10,7 @@ import com.intellij.ui.content.ContentFactory
 class CharacterToolWindowFactory : ToolWindowFactory, DumbAware {
 
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
-        val panel = CharacterPanel()
+        val panel = CharacterPanel(project)
         // No tab name: the header shows the tool window's own title only.
         val content = ContentFactory.getInstance().createContent(panel, null, false)
         content.isCloseable = false

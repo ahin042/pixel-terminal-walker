@@ -2,7 +2,6 @@ package io.github.ahin042.pixelwalker.draw
 
 import com.intellij.openapi.util.IconLoader
 import com.intellij.ui.JBColor
-import com.intellij.util.ui.GraphicsUtil
 import com.intellij.util.ui.JBUI
 import io.github.ahin042.pixelwalker.PixelWalkerBundle
 import io.github.ahin042.pixelwalker.PixelWalkerIcons
@@ -12,10 +11,8 @@ import java.awt.Graphics2D
 import javax.swing.Box
 import javax.swing.BoxLayout
 import javax.swing.Icon
-import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
-import javax.swing.plaf.basic.BasicButtonUI
 
 /** Pen, eraser and eyedropper, of which one is active, followed by undo, redo and clear. */
 internal class DrawingToolbar(private val session: DrawingSession) : JPanel() {
@@ -80,24 +77,14 @@ internal class DrawingToolbar(private val session: DrawingSession) : JPanel() {
 }
 
 /** A 28 px square icon button that is filled with the accent color while it is selected. */
-internal class ToolButton(textKey: String, icon: Icon, selectedIcon: Icon = icon) : JButton(icon) {
+internal class ToolButton(textKey: String, icon: Icon, selectedIcon: Icon = icon) : FlatButton(icon) {
 
     init {
-        val text = PixelWalkerBundle.message(textKey)
-        toolTipText = text
-        getAccessibleContext().accessibleName = text
+        describe(PixelWalkerBundle.message(textKey))
         this.selectedIcon = selectedIcon
         disabledIcon = IconLoader.getDisabledIcon(icon)
-        border = JBUI.Borders.empty()
-        margin = JBUI.emptyInsets()
-        isOpaque = false
-        isContentAreaFilled = false
-        isBorderPainted = false
-        isRolloverEnabled = true
         alignmentY = CENTER_ALIGNMENT
     }
-
-    override fun updateUI() = setUI(BasicButtonUI())
 
     override fun getPreferredSize(): Dimension = JBUI.size(28)
 
@@ -105,30 +92,14 @@ internal class ToolButton(textKey: String, icon: Icon, selectedIcon: Icon = icon
 
     override fun getMaximumSize(): Dimension = preferredSize
 
-    override fun paintComponent(g: Graphics) {
-        val background = when {
+    override fun paintShape(g: Graphics2D) {
+        g.color = when {
             isSelected -> SELECTED
             isEnabled && model.isPressed -> JBUI.CurrentTheme.ActionButton.pressedBackground()
             isEnabled && model.isRollover -> JBUI.CurrentTheme.ActionButton.hoverBackground()
-            else -> null
+            else -> return
         }
-        val g2 = g.create() as Graphics2D
-        try {
-            GraphicsUtil.setupAAPainting(g2)
-            val arc = JBUI.scale(12)
-            if (background != null) {
-                g2.color = background
-                g2.fillRoundRect(0, 0, width, height, arc, arc)
-            }
-            if (isFocusOwner) {
-                g2.color = JBUI.CurrentTheme.Focus.focusColor()
-                g2.drawRoundRect(0, 0, width - 1, height - 1, arc, arc)
-            }
-        }
-        finally {
-            g2.dispose()
-        }
-        super.paintComponent(g)
+        g.fill(shape())
     }
 
     private companion object {

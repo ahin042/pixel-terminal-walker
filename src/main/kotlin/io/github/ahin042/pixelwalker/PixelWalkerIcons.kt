@@ -13,6 +13,7 @@ internal object PixelWalkerIcons {
     val UNDO = load("undo")
     val REDO = load("redo")
     val CLEAR = load("clear")
+    val ADD_COLOR = load("addColor")
 
     private fun load(name: String): Icon = IconLoader.getIcon("/icons/$name.svg", PixelWalkerIcons::class.java)
 }

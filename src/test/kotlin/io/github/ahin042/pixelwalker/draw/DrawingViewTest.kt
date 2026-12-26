@@ -14,7 +14,7 @@ import java.awt.image.BufferedImage
 class DrawingViewTest : BasePlatformTestCase() {
     private val store = CharacterStore()
     private lateinit var toolbar: DrawingToolbar
-    private val session = DrawingSession(store, DrawingHistory()) { toolbar.refresh() }
+    private val session = DrawingSession(store, DrawingHistory(), RecentColors()) { toolbar.refresh() }
 
     override fun setUp() {
         super.setUp()
