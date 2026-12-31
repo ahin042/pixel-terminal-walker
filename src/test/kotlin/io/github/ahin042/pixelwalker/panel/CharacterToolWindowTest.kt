@@ -5,8 +5,10 @@ import com.intellij.openapi.wm.ToolWindowEP
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.toolWindow.ToolWindowHeadlessManagerImpl
 import com.intellij.util.ui.UIUtil
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 import io.github.ahin042.pixelwalker.model.CharacterRoster
 import io.github.ahin042.pixelwalker.model.CharacterStore
+import io.github.ahin042.pixelwalker.model.DefaultCharacters
 import io.github.ahin042.pixelwalker.model.PixelCharacter
 import io.github.ahin042.pixelwalker.model.PixelGrid
 import io.github.ahin042.pixelwalker.walk.WalkSettings
@@ -46,8 +48,13 @@ class CharacterToolWindowTest : BasePlatformTestCase() {
     }
 
     fun `test title comes from the message bundle`() {
-        val bundle = ResourceBundle.getBundle(extension.pluginDescriptor.resourceBundleBaseName!!, Locale.ROOT)
-        assertEquals("내 캐릭터", bundle.getString("toolwindow.stripe." + extension.id.replace(' ', '_')))
+        val bundle = ResourceBundle.getBundle(
+            extension.pluginDescriptor.resourceBundleBaseName!!, Locale.ROOT,
+            // Java would otherwise prefer a translation for the language of the computer.
+            ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES),
+        )
+        val title = bundle.getString("toolwindow.stripe." + extension.id.replace(' ', '_'))
+        assertEquals(PixelWalkerBundle.message("toolwindow.stripe.Pixel_Walker"), title)
     }
 
     fun `test opening the tool window shows the scrolling panel`() {
@@ -63,11 +70,11 @@ class CharacterToolWindowTest : BasePlatformTestCase() {
     fun `test the menu action adds the default characters again`() {
         showCharacter(drawn)
         val action = ReloadDefaultsAction()
-        assertEquals("기본 캐릭터 다시 불러오기", action.templateText)
+        assertEquals(PixelWalkerBundle.message("characters.reload.defaults"), action.templateText)
 
         myFixture.testAction(action)
         val roster = CharacterStore.getInstance().roster
-        assertEquals(listOf("a", "새싹", "고양이", "머그컵"), roster.characters.map { it.name })
+        assertEquals(listOf("a") + DefaultCharacters.create().map { it.name }, roster.characters.map { it.name })
         assertEquals("a", roster.selected?.id)
     }
 
@@ -100,7 +107,7 @@ class CharacterToolWindowTest : BasePlatformTestCase() {
         val panel = createPanel()
         val walkSwitch = switchOf(panel)
         assertFalse(walkSwitch.isSelected)
-        assertNotNull(UIUtil.findComponentsOfType(panel, JLabel::class.java).find { it.text == "첫 칸을 칠해 보세요" })
+        assertNotNull(UIUtil.findComponentsOfType(panel, JLabel::class.java).find { it.text == PixelWalkerBundle.message("status.blank") })
 
         walkSwitch.doClick()
         assertFalse(walkSwitch.isSelected)
@@ -108,7 +115,7 @@ class CharacterToolWindowTest : BasePlatformTestCase() {
 
         showCharacter(drawn)
         assertTrue(walkSwitch.isSelected)
-        assertNotNull(UIUtil.findComponentsOfType(panel, JLabel::class.java).find { it.text == "자동 저장됨" })
+        assertNotNull(UIUtil.findComponentsOfType(panel, JLabel::class.java).find { it.text == PixelWalkerBundle.message("status.saved") })
     }
 
     fun `test a switch that was off stays off after drawing on a blank character`() {
