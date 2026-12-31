@@ -11,7 +11,8 @@
       <li>Keep as many characters as you like. A sprout, a cat and a mug are waiting for you.</li>
       <li>The character never gets in the way of your mouse or keyboard, and one switch sends it home.</li>
     </ul>
-    <p>Click the <b>Pixel Walker</b> icon in the left sidebar to start drawing. The user interface is in Korean.</p>
+    <p>Click the <b>Pixel Walker</b> icon in the left sidebar to start drawing. The panel is in Korean
+       if your IDE is in Korean, and in English otherwise.</p>
     <hr/>
     <p>직접 그린 16x16 픽셀 캐릭터가 터미널 위를 걸어 다닙니다.</p>
     <ul>
