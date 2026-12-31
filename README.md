@@ -11,7 +11,7 @@ Pixel Walker is a plugin for IntelliJ-based IDEs. You draw a 16x16 character in 
 - Works in IntelliJ-based IDEs 2024.2 and later.
 - Every cell you paint shows up on the walking character right away and is saved automatically.
 - Never takes your mouse clicks or keyboard input.
-- The panel itself is in Korean only for now.
+- Speaks English and Korean: Korean if your IDE is in Korean, English otherwise.
 
 ## Install
 
@@ -28,7 +28,7 @@ The plugin isn't on JetBrains Marketplace yet, so you build it yourself. You nee
 
 ## Draw
 
-Click the character icon in the upper part of the left sidebar to open the panel.
+Click the character icon in the upper part of the left sidebar to open the `My Character` panel.
 
 <img width="304" alt="The drawing board with its tools" src="docs/images/drawing.png" />
 
@@ -53,11 +53,11 @@ A sprout, a cat and a mug come with the plugin. The list of characters is at the
 | Click a character | Selects it for drawing and walking |
 | Click `+` | Starts a new character |
 | Hover and click `×` | Deletes the character (you can undo it for 5 seconds) |
-| Open the `⋮` menu of the panel | Brings the sprout, the cat and the mug back without touching your own characters |
+| `⋮` > `Reload Default Characters` | Brings the sprout, the cat and the mug back without touching your own characters |
 
 ## Walk
 
-Open the Terminal and the selected character starts walking. It turns around at both ends, keeps going while the panel is closed, and hides together with the Terminal. The switch at the bottom of the panel turns walking on or off.
+Open the Terminal and the selected character starts walking. It turns around at both ends, keeps going while the panel is closed, and hides together with the Terminal. The `Walk on the terminal` switch at the bottom of the panel turns walking on or off.
 
 ## Where your characters are saved
 
