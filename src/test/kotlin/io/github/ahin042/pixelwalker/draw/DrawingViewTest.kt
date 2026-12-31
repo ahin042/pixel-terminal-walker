@@ -2,6 +2,7 @@ package io.github.ahin042.pixelwalker.draw
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.ui.UIUtil
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 import io.github.ahin042.pixelwalker.model.CharacterRoster
 import io.github.ahin042.pixelwalker.model.CharacterStore
 import io.github.ahin042.pixelwalker.model.PixelCharacter
@@ -29,8 +30,9 @@ class DrawingViewTest : BasePlatformTestCase() {
         dispatchEvent(MouseEvent(this, id, 0, if (id == MouseEvent.MOUSE_RELEASED) 0 else mask, x, y, 1, false, button))
     }
 
-    private fun button(name: String) =
-        UIUtil.findComponentsOfType(toolbar, ToolButton::class.java).single { it.toolTipText == name }
+    private fun button(textKey: String) =
+        UIUtil.findComponentsOfType(toolbar, ToolButton::class.java)
+            .single { it.toolTipText == PixelWalkerBundle.message(textKey) }
 
     fun `test the mouse paints the cell under it`() {
         val canvas = canvas(288)
@@ -81,24 +83,24 @@ class DrawingViewTest : BasePlatformTestCase() {
 
     fun `test buttons select tools and are enabled only when they can do something`() {
         toolbar.refresh()
-        assertTrue(button("펜").isSelected)
-        assertFalse(button("되돌리기").isEnabled || button("다시 하기").isEnabled || button("그리기 판 비우기").isEnabled)
+        assertTrue(button("tool.pen").isSelected)
+        assertFalse(button("tool.undo").isEnabled || button("tool.redo").isEnabled || button("tool.clear").isEnabled)
 
-        button("지우개").doClick()
+        button("tool.eraser").doClick()
         assertEquals(DrawingTool.ERASER, session.tool)
-        assertTrue(button("지우개").isSelected)
-        assertFalse(button("펜").isSelected)
+        assertTrue(button("tool.eraser").isSelected)
+        assertFalse(button("tool.pen").isSelected)
 
-        button("펜").doClick()
+        button("tool.pen").doClick()
         canvas(288).mouse(MouseEvent.MOUSE_PRESSED, 0, 0)
         session.release()
         toolbar.refresh()
-        assertTrue(button("되돌리기").isEnabled && button("그리기 판 비우기").isEnabled)
+        assertTrue(button("tool.undo").isEnabled && button("tool.clear").isEnabled)
 
-        button("되돌리기").doClick()
+        button("tool.undo").doClick()
         toolbar.refresh()
         assertTrue(session.grid.isBlank)
-        assertTrue(button("다시 하기").isEnabled)
+        assertTrue(button("tool.redo").isEnabled)
     }
 
     fun `test every tool icon is bundled for both themes`() {

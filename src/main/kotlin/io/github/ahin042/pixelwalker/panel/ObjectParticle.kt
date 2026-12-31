@@ -2,7 +2,7 @@ package io.github.ahin042.pixelwalker.panel
 
 import io.github.ahin042.pixelwalker.PixelWalkerBundle
 
-/** The Korean object particle after a name: "을" after a final consonant, "를" after a vowel. */
+/** The Korean object particle after a name: "을" after a final consonant, "를" after a vowel. Empty in other languages. */
 internal object ObjectParticle {
 
     fun after(word: String): String = PixelWalkerBundle.message(
@@ -14,7 +14,7 @@ internal object ObjectParticle {
     )
 
     /** Null if the pronunciation of the last character is unknown, as for Latin letters. */
-    private fun endsWithConsonant(word: String): Boolean? = when (val last = word.trimEnd().lastOrNull()) {
+    fun endsWithConsonant(word: String): Boolean? = when (val last = word.trimEnd().lastOrNull()) {
         null -> null
         // Precomposed syllables are ordered by their final consonant; every 28th one has none.
         in '가'..'힣' -> (last - '가') % 28 != 0

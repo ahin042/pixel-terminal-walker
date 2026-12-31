@@ -3,6 +3,7 @@ package io.github.ahin042.pixelwalker.model
 import com.intellij.openapi.util.JDOMUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.xmlb.XmlSerializer
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 
 /** Goes through real XML in both directions, exactly like the settings file. */
 class CharacterCodecTest : BasePlatformTestCase() {
@@ -20,7 +21,7 @@ class CharacterCodecTest : BasePlatformTestCase() {
         val roster = CharacterRoster.of(defaults, defaults[1].id)
 
         assertEquals(roster, read(write(roster)))
-        assertEquals("고양이", read(write(roster)).selected?.name)
+        assertEquals(PixelWalkerBundle.message("character.cat.name"), read(write(roster)).selected?.name)
     }
 
     fun `test other sizes keep their shape`() {
@@ -73,7 +74,7 @@ class CharacterCodecTest : BasePlatformTestCase() {
             <character width="1" height="1"/>
         </characters></characters>""")
 
-        assertEquals(listOf("A", "Same ID", "캐릭터"), roster.characters.map { it.name })
+        assertEquals(listOf("A", "Same ID", PixelWalkerBundle.message("character.fallback.name")), roster.characters.map { it.name })
         assertEquals(3, roster.characters.map { it.id }.toSet().size)
         assertEquals("A", roster.selected?.name)
     }
