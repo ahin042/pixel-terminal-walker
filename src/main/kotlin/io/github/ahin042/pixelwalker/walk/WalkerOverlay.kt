@@ -5,6 +5,7 @@ import com.intellij.openapi.diagnostic.logger
 import com.intellij.util.ui.JBUI
 import io.github.ahin042.pixelwalker.model.PixelGrid
 import java.awt.Component
+import java.awt.Cursor
 import java.awt.Frame
 import java.awt.Graphics
 import java.awt.Graphics2D
@@ -14,6 +15,8 @@ import java.awt.event.ComponentAdapter
 import java.awt.event.ComponentEvent
 import java.awt.event.HierarchyEvent
 import java.awt.event.HierarchyListener
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.awt.event.WindowStateListener
 import javax.swing.JComponent
 import javax.swing.JLayeredPane
@@ -22,10 +25,12 @@ import javax.swing.SwingUtilities
 import javax.swing.Timer
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.roundToInt
 
 /**
  * A transparent layer in the IDE window's [JLayeredPane] in which the character walks along the top edge
- * of the "ground" component (the Terminal tool window). It never takes mouse or keyboard input.
+ * of the "ground" component (the Terminal tool window). A click on the character makes it jump; everything
+ * else goes to whatever is underneath.
  *
  * Everything here runs on the EDT. The timer only runs while the character can really be seen; the
  * listeners below bring it back when the terminal shows up again.
@@ -47,6 +52,7 @@ internal class WalkerOverlay(private val groundProvider: () -> JComponent?) : JC
         get() = timer.isRunning
 
     private val motion = WalkerMotion()
+    private val jump = WalkerJump()
     private val timer = Timer(TICK_MS) { tick() }.apply { isCoalesce = true }
     private var lastTickNanos = 0L
     private var disposed = false
@@ -69,10 +75,16 @@ internal class WalkerOverlay(private val groundProvider: () -> JComponent?) : JC
         isOpaque = false
         isVisible = false
         isFocusable = false
+        cursor = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        addMouseListener(object : MouseAdapter() {
+            override fun mousePressed(e: MouseEvent) {
+                if (SwingUtilities.isLeftMouseButton(e)) jump.jump()
+            }
+        })
     }
 
-    /** Clicks, hovering and the mouse cursor always belong to whatever is underneath. */
-    override fun contains(x: Int, y: Int): Boolean = false
+    /** Clicks, hovering and the mouse cursor belong to whatever is underneath, except on the character itself. */
+    override fun contains(x: Int, y: Int): Boolean = picture?.let { spriteBounds(it).contains(x, y) } ?: false
 
     /** Shows, moves or hides the character so that it matches the terminal's current state. */
     fun sync() {
@@ -128,10 +140,11 @@ internal class WalkerOverlay(private val groundProvider: () -> JComponent?) : JC
         val layeredPane = SwingUtilities.getRootPane(groundComponent)?.layeredPane ?: return null
         val area = toolWindowArea(groundComponent, layeredPane)
         if (area.width <= 0 || area.height <= 0) return null
-        val room = JBUI.scale(SIZE + ROUNDING_MARGIN)
-        val top = maxOf(0, area.y - room)
         // If there is no room above the terminal (it fills the window), walk on its first rows instead.
-        val height = maxOf(area.y - top, room)
+        val groundLine = maxOf(area.y, JBUI.scale(SIZE + ROUNDING_MARGIN))
+        // Room to jump is only a bonus: it must not push the ground down.
+        val top = maxOf(0, groundLine - JBUI.scale(SIZE + ROUNDING_MARGIN + WalkerJump.MAX_HEIGHT))
+        val height = groundLine - top
         return Placement(layeredPane, Rectangle(area.x, top, area.width, height), height)
     }
 
@@ -195,6 +208,7 @@ internal class WalkerOverlay(private val groundProvider: () -> JComponent?) : JC
             val now = System.nanoTime()
             val elapsedMs = (now - lastTickNanos) / 1_000_000.0
             lastTickNanos = now
+            jump.advance(elapsedMs)
             motion.advance(elapsedMs, width - SpritePainter.width(grid, JBUI.scale(SIZE), displayScale()))
             // Only repaint where the character was and is: the overlay spans the whole terminal width.
             repaint(before.union(spriteArea(grid)))
@@ -208,19 +222,24 @@ internal class WalkerOverlay(private val groundProvider: () -> JComponent?) : JC
 
     private fun displayScale(): Double = graphicsConfiguration?.defaultTransform?.scaleX ?: 1.0
 
-    private fun spriteArea(grid: PixelGrid): Rectangle {
+    /** Y of the feet inside this overlay. */
+    private fun feetY(): Int = groundY - JBUI.scale(jump.height.roundToInt())
+
+    /** The part to repaint, a little larger than the character. */
+    private fun spriteArea(grid: PixelGrid): Rectangle = spriteBounds(grid).apply { grow(1, 1) }
+
+    private fun spriteBounds(grid: PixelGrid): Rectangle {
         val scale = displayScale()
         val size = JBUI.scale(SIZE)
         val left = floor(motion.x).toInt()
         val height = ceil(SpritePainter.height(grid, size, scale)).toInt()
-        return Rectangle(left, groundY - height, ceil(SpritePainter.width(grid, size, scale)).toInt() + 1, height)
-            .apply { grow(1, 1) }
+        return Rectangle(left, feetY() - height, ceil(SpritePainter.width(grid, size, scale)).toInt() + 1, height)
     }
 
     override fun paintComponent(g: Graphics) {
         val grid = picture ?: return
         SpritePainter.paint(
-            g as Graphics2D, grid, motion.x, groundY.toDouble(), JBUI.scale(SIZE), flipped = !motion.facingRight,
+            g as Graphics2D, grid, motion.x, feetY().toDouble(), JBUI.scale(SIZE), flipped = !motion.facingRight,
         )
     }
 
