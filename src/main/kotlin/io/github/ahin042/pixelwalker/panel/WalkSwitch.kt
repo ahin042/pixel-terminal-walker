@@ -9,7 +9,7 @@ import java.awt.Graphics
 import java.awt.Graphics2D
 import javax.swing.Icon
 import javax.swing.JToggleButton
-import javax.swing.plaf.basic.BasicToggleButtonUI
+import javax.swing.plaf.basic.BasicButtonUI
 
 /** A labelled on/off switch. Works like a checkbox: click it or press Space while it has the focus. */
 internal class WalkSwitch(label: String) : JToggleButton(label) {
@@ -25,9 +25,12 @@ internal class WalkSwitch(label: String) : JToggleButton(label) {
         isRolloverEnabled = false
     }
 
-    /** The IDE's own look for toggle buttons is a framed button, which this is not. */
+    /**
+     * The IDE's own look for toggle buttons is a framed button, which this is not. BasicToggleButtonUI does not
+     * fit either: it measures the text one way for the size and another way for painting, and cuts it off.
+     */
     override fun updateUI() {
-        setUI(BasicToggleButtonUI())
+        setUI(BasicButtonUI())
         font = JBUI.Fonts.label()
         foreground = JBUI.CurrentTheme.Label.foreground()
     }

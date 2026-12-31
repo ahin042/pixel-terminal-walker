@@ -5,6 +5,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.ui.components.ActionLink
 import com.intellij.util.ui.UIUtil
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 import io.github.ahin042.pixelwalker.model.CharacterRoster
 import io.github.ahin042.pixelwalker.model.CharacterStore
 import io.github.ahin042.pixelwalker.model.CharacterStoreListener
@@ -32,7 +33,7 @@ class CharacterListTest : BasePlatformTestCase() {
     }
 
     private fun fill(count: Int) =
-        store.update { CharacterRoster.of((1..count).map { PixelCharacter("$it", "캐릭터 $it", drawn) }, "1") }
+        store.update { CharacterRoster.of((1..count).map { PixelCharacter("$it", PixelWalkerBundle.message("character.auto.name", "$it"), drawn) }, "1") }
 
     private fun layoutAt(width: Int) {
         list.setSize(width, 1)
@@ -88,7 +89,7 @@ class CharacterListTest : BasePlatformTestCase() {
 
         store.update { it.withGrid(it.selected!!.id, drawn) }
         assertTrue(addTile.isVisible)
-        assertEquals("캐릭터 4", tiles[0].character.name)
+        assertEquals(PixelWalkerBundle.message("character.auto.name", "4"), tiles[0].character.name)
         assertEquals(drawn, tiles[0].character.grid)
     }
 
@@ -123,12 +124,14 @@ class CharacterListTest : BasePlatformTestCase() {
 
     fun `test deleting shows a notice that brings the character back`() {
         val before = store.roster
+        val name = tiles[0].character.name
         delete(0)
 
         assertEquals("2", store.roster.selected?.id)
         assertTrue(notice.isVisible)
         assertFalse(deleteButton.isVisible)
-        assertEquals("캐릭터 1을 삭제했어요", UIUtil.findComponentOfType(notice, JLabel::class.java)!!.text)
+        val text = PixelWalkerBundle.message("characters.deleted", name, ObjectParticle.after(name))
+        assertEquals(text, UIUtil.findComponentOfType(notice, JLabel::class.java)!!.text)
         assertEquals(461, notice.x + notice.width)
         assertEquals(22, notice.y)
 
@@ -155,11 +158,11 @@ class CharacterListTest : BasePlatformTestCase() {
 
     fun `test the particle follows the pronunciation of the name`() {
         val expected = mapOf(
-            "새싹" to "을", "고양이" to "를", "머그컵" to "을",
-            "캐릭터 1" to "을", "캐릭터 2" to "를", "캐릭터 3" to "을", "캐릭터 4" to "를", "캐릭터 5" to "를",
-            "캐릭터 6" to "을", "캐릭터 7" to "을", "캐릭터 8" to "을", "캐릭터 9" to "를", "캐릭터 10" to "을",
-            "Cat" to "을(를)", "" to "을(를)",
+            "새싹" to true, "고양이" to false, "머그컵" to true,
+            "캐릭터 1" to true, "캐릭터 2" to false, "캐릭터 3" to true, "캐릭터 4" to false, "캐릭터 5" to false,
+            "캐릭터 6" to true, "캐릭터 7" to true, "캐릭터 8" to true, "캐릭터 9" to false, "캐릭터 10" to true,
+            "Cat" to null, "" to null,
         )
-        assertEquals(expected, expected.keys.associateWith(ObjectParticle::after))
+        assertEquals(expected, expected.keys.associateWith(ObjectParticle::endsWithConsonant))
     }
 }

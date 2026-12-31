@@ -6,6 +6,7 @@ import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.util.JDOMUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.util.xmlb.XmlSerializer
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 import org.jdom.Element
 import java.nio.file.Files
 import java.nio.file.Path
@@ -37,11 +38,15 @@ class CharacterStoreTest : BasePlatformTestCase() {
         return CharacterStore().apply { if (saved == null) noStateLoaded() else loadState(saved) }
     }
 
+    private val sprout = PixelWalkerBundle.message("character.sprout.name")
+    private val cat = PixelWalkerBundle.message("character.cat.name")
+    private val mug = PixelWalkerBundle.message("character.mug.name")
+
     fun `test first start gives three characters with the sprout selected`() {
         val store = restart(null)
 
-        assertEquals(listOf("새싹", "고양이", "머그컵"), store.roster.characters.map { it.name })
-        assertEquals("새싹", store.roster.selected?.name)
+        assertEquals(listOf(sprout, cat, mug), store.roster.characters.map { it.name })
+        assertEquals(sprout, store.roster.selected?.name)
         assertTrue(setup.given)
     }
 
@@ -62,7 +67,7 @@ class CharacterStoreTest : BasePlatformTestCase() {
         val first = restart(null)
         first.update { CharacterRoster.of(it.characters.drop(2), null) }
 
-        assertEquals(listOf("머그컵"), restart(first).roster.characters.map { it.name })
+        assertEquals(listOf(mug), restart(first).roster.characters.map { it.name })
     }
 
     fun `test characters without the given mark are not joined by defaults`() {
@@ -70,7 +75,7 @@ class CharacterStoreTest : BasePlatformTestCase() {
         first.update { CharacterRoster.of(it.characters.take(1), null) }
         setup.given = false
 
-        assertEquals(listOf("새싹"), restart(first).roster.characters.map { it.name })
+        assertEquals(listOf(sprout), restart(first).roster.characters.map { it.name })
         assertTrue(setup.given)
     }
 

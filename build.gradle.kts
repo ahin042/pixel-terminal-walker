@@ -1,4 +1,3 @@
-import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.tasks.VerifyPluginTask.FailureLevel
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
@@ -52,9 +51,7 @@ intellijPlatform {
     pluginVerification {
         failureLevel = FailureLevel.ALL
         ides {
-            create(IntelliJPlatformType.IntellijIdeaCommunity, "2024.2.6")
-            create(IntelliJPlatformType.IntellijIdeaUltimate, "2026.3")
-            create(IntelliJPlatformType.WebStorm, "2026.3")
+            create(providers.gradleProperty("verificationIdes").map { it.split(',') })
         }
     }
 }

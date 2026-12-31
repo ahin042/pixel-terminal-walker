@@ -2,6 +2,8 @@
 
 [English](README.md) | 한국어
 
+[![Build](https://github.com/ahin042/pixel-terminal-walker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ahin042/pixel-terminal-walker/actions/workflows/build.yml)
+
 픽셀 캐릭터를 그리면 터미널 위를 걸어 다닙니다.
 
 ![터미널 위쪽을 걷는 픽셀 캐릭터](docs/images/walking.png)
@@ -9,6 +11,7 @@
 IntelliJ 기반 IDE의 옆 패널에서 16x16 캐릭터를 그리면, 일하는 동안 그 캐릭터가 터미널 위쪽 테두리를 왔다 갔다 하는 플러그인입니다.
 
 - 2024.2 이상의 IntelliJ 기반 IDE에서 동작합니다.
+- 한국어와 영어를 지원합니다. IDE가 한국어면 한국어로, 아니면 영어로 나옵니다.
 - 칠하는 즉시 걷는 캐릭터에 반영되고 자동으로 저장됩니다.
 - 캐릭터를 클릭하면 점프합니다. 캐릭터가 없는 곳의 클릭과 키보드 입력은 막지 않습니다.
 

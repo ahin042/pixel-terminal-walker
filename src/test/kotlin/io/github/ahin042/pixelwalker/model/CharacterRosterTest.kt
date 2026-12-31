@@ -1,6 +1,7 @@
 package io.github.ahin042.pixelwalker.model
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 
 class CharacterRosterTest : BasePlatformTestCase() {
     private val red = 0xFFE5484D.toInt()
@@ -15,7 +16,7 @@ class CharacterRosterTest : BasePlatformTestCase() {
     fun `test a new character comes first, is selected and gets a name`() {
         val roster = roster("a", "b", selected = "b").withNewDraft()
 
-        assertEquals("캐릭터 1", roster.characters.first().name)
+        assertEquals(PixelWalkerBundle.message("character.auto.name", "1"), roster.characters.first().name)
         assertEquals(roster.characters.first(), roster.selected)
         assertEquals(listOf("a", "b"), roster.ids.drop(1))
         assertEquals("only one at a time", roster, roster.withNewDraft())
@@ -110,9 +111,10 @@ class CharacterRosterTest : BasePlatformTestCase() {
         val defaults = DefaultCharacters.create()
         val roster = CharacterRoster.of(defaults, defaults[1].id).withAdded(DefaultCharacters.create())
 
-        assertEquals(listOf("새싹", "고양이", "머그컵", "새싹", "고양이", "머그컵"), roster.characters.map { it.name })
+        val names = defaults.map { it.name }
+        assertEquals(names + names, roster.characters.map { it.name })
         assertEquals(defaults, roster.characters.take(3))
         assertEquals(defaults[1], roster.selected)
-        assertEquals("새싹", CharacterRoster.EMPTY.withAdded(DefaultCharacters.create()).selected?.name)
+        assertEquals(names.first(), CharacterRoster.EMPTY.withAdded(DefaultCharacters.create()).selected?.name)
     }
 }

@@ -1,6 +1,7 @@
 package io.github.ahin042.pixelwalker.draw
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 import io.github.ahin042.pixelwalker.model.CharacterRoster
 import io.github.ahin042.pixelwalker.model.CharacterStore
 import io.github.ahin042.pixelwalker.model.PixelCharacter
@@ -175,7 +176,7 @@ class DrawingSessionTest : BasePlatformTestCase() {
         stroke(Cell(2, 2), Cell(4, 2))
 
         val created = store.roster.characters.single()
-        assertEquals("캐릭터 1", created.name)
+        assertEquals(PixelWalkerBundle.message("character.auto.name", "1"), created.name)
         assertEquals(created, store.roster.selected)
         assertEquals(setOf(Cell(2, 2), Cell(3, 2), Cell(4, 2)), painted(created.grid))
 
@@ -210,8 +211,9 @@ class DrawingSessionTest : BasePlatformTestCase() {
     }
 
     fun `test new names use the lowest free number`() {
-        val existing = listOf("캐릭터 1", "캐릭터 3", "새싹").map { PixelCharacter(it, it, PixelGrid.blank()) }
+        fun name(number: Int) = PixelWalkerBundle.message("character.auto.name", number.toString())
+        val existing = listOf(name(1), name(3), "Sprout").map { PixelCharacter(it, it, PixelGrid.blank()) }
 
-        assertEquals("캐릭터 2", PixelCharacter.newName(existing))
+        assertEquals(name(2), PixelCharacter.newName(existing))
     }
 }

@@ -12,7 +12,8 @@
       <li>Click the character to make it jump, and once more in the air for a double jump.</li>
       <li>Everywhere else your mouse and keyboard work as usual, and one switch sends the character home.</li>
     </ul>
-    <p>Click the <b>Pixel Walker</b> icon in the left sidebar to start drawing. The user interface is in Korean.</p>
+    <p>Click the <b>Pixel Walker</b> icon in the left sidebar to start drawing. The panel is in Korean
+       if your IDE is in Korean, and in English otherwise.</p>
     <hr/>
     <p>직접 그린 16x16 픽셀 캐릭터가 터미널 위를 걸어 다닙니다.</p>
     <ul>
