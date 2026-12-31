@@ -2,6 +2,7 @@ package io.github.ahin042.pixelwalker.draw
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 
 class RecentColorsTest : BasePlatformTestCase() {
     private val yellow = BasicColor.YELLOW.color
@@ -18,8 +19,8 @@ class RecentColorsTest : BasePlatformTestCase() {
             0xF28C38, 0xF7CE46, 0xF58FB0, 0x9BD45A, 0x3FA45B, 0x63C5F0, 0x3B6FE0, 0x9061D6,
         )
         assertEquals(expected, BasicColor.entries.map { it.color and 0xFFFFFF })
-        assertEquals("검정", BasicColor.BLACK.displayName)
-        assertEquals("보라", BasicColor.PURPLE.displayName)
+        assertEquals(PixelWalkerBundle.message("color.black"), BasicColor.BLACK.displayName)
+        assertEquals(PixelWalkerBundle.message("color.purple"), BasicColor.PURPLE.displayName)
     }
 
     fun `test the newest color comes first and the oldest is dropped`() {
