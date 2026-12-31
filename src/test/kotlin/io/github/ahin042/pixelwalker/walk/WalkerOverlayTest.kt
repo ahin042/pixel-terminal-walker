@@ -1,44 +1,11 @@
 package io.github.ahin042.pixelwalker.walk
 
 import com.intellij.openapi.util.Disposer
-import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import io.github.ahin042.pixelwalker.model.DefaultCharacters
 import java.awt.Rectangle
 import javax.swing.BorderFactory
-import javax.swing.JComponent
 import javax.swing.JPanel
-import javax.swing.JRootPane
 
-class WalkerOverlayTest : BasePlatformTestCase() {
-
-    /** There is no real window in tests, so the terminal says itself whether it is on screen. */
-    private class FakeTerminal : JPanel(null) {
-        var onScreen = true
-        override fun isShowing(): Boolean = onScreen
-    }
-
-    private val rootPane = JRootPane()
-    private val terminal = FakeTerminal()
-    private var open = true
-    private lateinit var overlay: WalkerOverlay
-
-    override fun setUp() {
-        super.setUp()
-        rootPane.setSize(800, 600)
-        rootPane.layeredPane.setSize(800, 600)
-        rootPane.contentPane.layout = null
-        rootPane.contentPane.setSize(800, 600)
-        // Tool window with a 30 px header above the terminal itself.
-        val toolWindow = JPanel(null).apply { bounds = Rectangle(40, 400, 700, 200) }
-        terminal.bounds = Rectangle(0, 30, 700, 170)
-        toolWindow.add(terminal)
-        rootPane.contentPane.add(toolWindow)
-
-        overlay = WalkerOverlay { (terminal as JComponent).takeIf { open } }
-        Disposer.register(testRootDisposable, overlay)
-    }
-
-    private val picture = DefaultCharacters.create().first().grid
+internal class WalkerOverlayTest : WalkerOverlayTestCase() {
 
     fun `test walks along the top edge of the whole tool window`() {
         overlay.picture = picture
@@ -60,10 +27,13 @@ class WalkerOverlayTest : BasePlatformTestCase() {
         assertEquals(403, overlay.y + overlay.height)
     }
 
-    fun `test lets every click through`() {
+    fun `test lets clicks beside the character through`() {
         overlay.picture = picture
 
-        for (x in 0 until overlay.width step 7) for (y in 0 until overlay.height step 7) assertFalse(overlay.contains(x, y))
+        // It starts at the left edge.
+        for (x in 60 until overlay.width step 7) for (y in 0 until overlay.height step 7) {
+            assertFalse(overlay.contains(x, y))
+        }
         assertFalse(overlay.isFocusable)
     }
 

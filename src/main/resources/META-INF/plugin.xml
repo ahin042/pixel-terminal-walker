@@ -9,7 +9,8 @@
       <li>Every cell you paint shows up on the walking character right away and is saved automatically.</li>
       <li>Pen, eraser, eyedropper, undo, redo and clear, with 16 colors, recent colors and any color you pick.</li>
       <li>Keep as many characters as you like. A sprout, a cat and a mug are waiting for you.</li>
-      <li>The character never gets in the way of your mouse or keyboard, and one switch sends it home.</li>
+      <li>Click the character to make it jump, and once more in the air for a double jump.</li>
+      <li>Everywhere else your mouse and keyboard work as usual, and one switch sends the character home.</li>
     </ul>
     <p>Click the <b>Pixel Walker</b> icon in the left sidebar to start drawing. The panel is in Korean
        if your IDE is in Korean, and in English otherwise.</p>
@@ -19,7 +20,8 @@
       <li>칠하는 즉시 걷는 캐릭터에 반영되고 자동으로 저장됩니다.</li>
       <li>펜, 지우개, 스포이트, 되돌리기, 다시 하기, 비우기와 16색, 최근 색, 직접 고른 색을 쓸 수 있습니다.</li>
       <li>캐릭터를 여러 개 만들어 두고 골라서 걷게 할 수 있습니다. 새싹, 고양이, 머그컵이 기본으로 들어 있습니다.</li>
-      <li>마우스와 키보드를 막지 않고, 스위치 하나로 끌 수 있습니다.</li>
+      <li>캐릭터를 클릭하면 점프하고, 공중에서 한 번 더 클릭하면 2단 점프합니다.</li>
+      <li>캐릭터가 없는 곳의 클릭과 키보드 입력은 막지 않고, 스위치 하나로 끌 수 있습니다.</li>
     </ul>
     <p>왼쪽 사이드바의 <b>Pixel Walker</b> 아이콘을 눌러 시작하세요.</p>
   ]]></description>

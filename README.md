@@ -12,7 +12,7 @@ Pixel Walker is a plugin for IntelliJ-based IDEs. You draw a 16x16 character in 
 
 - Works in IntelliJ-based IDEs 2024.2 and later.
 - Every cell you paint shows up on the walking character right away and is saved automatically.
-- Never takes your mouse clicks or keyboard input.
+- Click the character and it jumps. Everywhere else, your mouse and keyboard work as usual.
 - Speaks English and Korean: Korean if your IDE is in Korean, English otherwise.
 
 ## Install
@@ -60,6 +60,8 @@ A sprout, a cat and a mug come with the plugin. The list of characters is at the
 ## Walk
 
 Open the Terminal and the selected character starts walking. It turns around at both ends, keeps going while the panel is closed, and hides together with the Terminal. The `Walk on the terminal` switch at the bottom of the panel turns walking on or off.
+
+Click the character to make it jump, and click it again in the air for a double jump.
 
 ## Where your characters are saved
 
