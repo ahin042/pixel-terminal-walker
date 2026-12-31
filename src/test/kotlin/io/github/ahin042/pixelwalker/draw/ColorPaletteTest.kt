@@ -29,12 +29,12 @@ class ColorPaletteTest : BasePlatformTestCase() {
 
     fun `test clicking a color selects it and returns to the pen`() {
         session.tool = DrawingTool.ERASER
-        basic.single { it.toolTipText == "빨강" }.doClick()
+        basic.single { it.toolTipText == BasicColor.RED.displayName }.doClick()
         palette.refresh()
 
         assertEquals(BasicColor.RED.color, session.color)
         assertEquals(DrawingTool.PEN, session.tool)
-        assertEquals("빨강", swatches.single { it.isSelected }.toolTipText)
+        assertEquals(BasicColor.RED.displayName, swatches.single { it.isSelected }.toolTipText)
         assertEquals("only used colors are recent", BasicColor.YELLOW.color, recentColors.colors.first())
     }
 
