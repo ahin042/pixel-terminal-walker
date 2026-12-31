@@ -1,13 +1,14 @@
 package io.github.ahin042.pixelwalker.model
 
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import io.github.ahin042.pixelwalker.PixelWalkerBundle
 
 class DefaultCharactersTest : BasePlatformTestCase() {
 
     fun `test three pictures of 16 by 16 cells`() {
         val defaults = DefaultCharacters.create()
 
-        assertEquals(listOf("새싹", "고양이", "머그컵"), defaults.map { it.name })
+        assertEquals(listOf("character.sprout.name", "character.cat.name", "character.mug.name").map { PixelWalkerBundle.message(it) }, defaults.map { it.name })
         for (character in defaults) {
             assertEquals(16, character.grid.width)
             assertEquals(16, character.grid.height)
