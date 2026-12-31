@@ -2,6 +2,8 @@
 
 [English](README.md) | 한국어
 
+[![Build](https://github.com/ahin042/pixel-terminal-walker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ahin042/pixel-terminal-walker/actions/workflows/build.yml)
+
 픽셀 캐릭터를 그리면 터미널 위를 걸어 다닙니다.
 
 ![터미널 위쪽을 걷는 픽셀 캐릭터](docs/images/walking.png)

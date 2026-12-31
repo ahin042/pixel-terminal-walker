@@ -2,6 +2,8 @@
 
 English | [Korean](README.ko.md)
 
+[![Build](https://github.com/ahin042/pixel-terminal-walker/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ahin042/pixel-terminal-walker/actions/workflows/build.yml)
+
 Draw a pixel character, and it takes a walk along the top of your terminal.
 
 ![A pixel character walking along the top edge of the terminal](docs/images/walking.png)
